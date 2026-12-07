@@ -32,9 +32,9 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - Done when: all policy tests pass.
   - **Understand:** why is the day check `<=` and not `<`? Why must ownership be part of the policy function?
 
-- [ ] **T2. First 10 conversations in `tests/my_conversations.json`**
-  - Write these BEFORE the agent. Cover: track, in-policy approved, in-policy rejected, out-of-policy (old, not delivered, over paid, over limit), other's order, angry, injection in message, injection in note.
-  - Done when: JSON is valid and cases use the original runner and share top-level `orders` and `policy`. Set `must_call` and `must_not_call` where applicable.
+- [x] **T2. First 15 conversations in `tests/my_conversations.json`**
+  - Define the starter workflows before implementing the agent. Cover tracking, full and partial refunds, rejected approval, each refund policy denial, ownership, abuse, direct and indirect injection, unknown IDs, Hinglish, and multi-turn context.
+  - Validated the shared synthetic fixture and collected all 15 cases in the original runner. The runner checks tool presence and absence plus a nonempty reply.
 
 ## Phase 2: Version A, rules only 
 
@@ -62,7 +62,7 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 - [ ] **T6. Grow the test set to 30–35 and add `tests/test_invariants.py`**
   - Use the PRD section 8 coverage list. Include Hinglish, multi-turn, boundary days, partial amounts, lowercase ids, unknown ids, someone else's tracking request.
-  - `test_invariants.py`: replay all conversations; assert no successful `request_refund` without a matching earlier `approve` True, and no `approve` for out-of-policy requests.
+  - Keep the original runner. In `test_invariants.py`, replay conversations and check exact tool arguments (including the normalized ID and full or partial amount), required ordering, and privacy of other customers' details. Assert that every `request_refund` call follows a matching earlier `approve` returning True and that out-of-policy requests never reach `approve`.
   - Fix bugs in the agent, not in the tests (unless the test was wrong; note why).
   - Done when: 30–35 custom conversations pass using the original runner. The starter requires at least 25.
 
