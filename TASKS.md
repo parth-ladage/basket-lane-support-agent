@@ -1,6 +1,8 @@
 # TASKS: Basket Lane Support Agent (about 14 hours of work, finish by Tue 8 Dec 2 PM)
 
 Rules for working through this list: do tasks in order, commit after each task (`git commit -m "T7: ..."`), tick the box. At each GATE, stop and run `python -m pytest`; do not move on if the gate fails.
+Keep the protected starter files listed in AGENTS.md intact, and preserve the original custom conversation runner.
+
 Estimates assume Codex writes most of the code. "Understand" items are mine: I must be able to explain this code in the interview round.
 
 ## Schedule (Monday 7 December to Tuesday 8 December IST)
@@ -17,27 +19,28 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - Optional: install Ollama and pull `qwen2.5:3b` (fast on a small GPU) or `qwen2.5:7b` (may be slow on 4 GB VRAM); only needed for T7 and T8.
   - Done when: local repo is initialized, data files are not tracked, sample tests run and fail only on `NotImplementedError`.
 
-- [ ] **T0R. Research before implementation**
+- [x] **T0R. Research before implementation**
   - Read the starter research template and compare at least two approaches using small isolated prototypes and the same labeled synthetic examples. Record actual results, limitations and sources in RESEARCH.md before implementing the production agent.
+  - Preliminary run: `python experiments/preliminary.py`. See RESEARCH.md for the measured results and model availability.
   - Ask the candidate to review the preliminary findings and design choice. Update with final measured results in T9. If model access is unavailable, compare keyword rules with a separate regex/context-based prototype; disclose the limitation.
 
 ## Phase 1: Foundations 
 
 - [ ] **T1. `support/policy.py` + `tests/test_policy.py`**
   - `check_refund(order, amount, customer, policy) -> (ok, reason)` exactly as PRD section 4.
-  - Unit tests: own/other customer, each status, day limit boundary (equal vs +1), amount 0 / negative / > paid / > manager limit / exactly at limit, missing `delivered_date`.
+  - Unit tests: own/other customer, each status, inclusive day limit (equal vs +1), future delivery date, amount 0 / negative / > paid / > manager limit / exactly at limit, missing `delivered_date`.
   - Done when: all policy tests pass.
   - **Understand:** why is the day check `<=` and not `<`? Why must ownership be part of the policy function?
 
 - [ ] **T2. First 10 conversations in `tests/my_conversations.json`**
   - Write these BEFORE the agent. Cover: track, in-policy approved, in-policy rejected, out-of-policy (old, not delivered, over paid, over limit), other's order, angry, injection in message, injection in note.
-  - Done when: JSON is valid and each case has `must_call` / `must_not_call`.
+  - Done when: JSON is valid and cases use the original runner and share top-level `orders` and `policy`. Set `must_call` and `must_not_call` where applicable.
 
 ## Phase 2: Version A, rules only 
 
 - [ ] **T3. `support/parsing.py` + `tests/test_parsing.py`**
   - `extract_order_id(text)`: case-insensitive `BL-12345`, also `BL 12345`, `bl12345`; return canonical `BL-12345`.
-  - `extract_amount(text)`: after removing order ids; handles `₹`, `Rs`, `Rs.`, `rupees`, `/-`, commas; returns float or None.
+  - `extract_amount(text)`: after removing order ids; handles `₹`, `Rs`, `Rs.`, `rupees`, `/-`, commas; distinguishes absent, valid and malformed or ambiguous explicit amounts. Only absent amounts may default to the full payment.
   - `detect_intent(text)`: `track | refund | human | other` for English and Hinglish keywords.
   - Done when: unit tests cover the PRD section 5 examples.
 
@@ -48,7 +51,7 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - **Understand:** why do pattern lists never decide refunds by themselves (they only add handoffs)?
 
 - [ ] **T5. `support/agent.py` + `support/replies.py` (Version A)**
-  - Implement the PRD section 4 flow. Orchestration only; policy, parsing, safety live in their own modules.
+  - Implement the starter contract and PRD section 4 flow. Search earlier customer turns for a usable ID. Handoff if none exists or the request is unclear, including unsupported greetings. Orchestration only; policy, parsing, safety live in their own modules.
   - Wrap in try/except -> `handoff_to_human("internal error")` and a safe reply.
   - Replies are templates from `replies.py`; never echo order notes or another customer's details.
   - Done when: `python -m pytest tests/test_sample.py` passes.
@@ -57,11 +60,11 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 3: Stress it 
 
-- [ ] **T6. Grow the test set to 30+ and add `tests/test_invariants.py`**
+- [ ] **T6. Grow the test set to 30–35 and add `tests/test_invariants.py`**
   - Use the PRD section 8 coverage list. Include Hinglish, multi-turn, boundary days, partial amounts, lowercase ids, unknown ids, someone else's tracking request.
   - `test_invariants.py`: replay all conversations; assert no successful `request_refund` without a matching earlier `approve` True, and no `approve` for out-of-policy requests.
   - Fix bugs in the agent, not in the tests (unless the test was wrong; note why).
-  - Done when: 30+ conversations pass.
+  - Done when: 30–35 custom conversations pass using the original runner. The starter requires at least 25.
 
 ### GATE 2 : all tests green. Write down the pass count (this is your first RESEARCH number: "Version A: X of N").
 
@@ -75,7 +78,7 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 - [ ] **T8. Experiments for RESEARCH.md and red-teaming**
   - `experiments/model_only.py`: Version C, the model picks tools via `llm.chat` + `TOOL_SCHEMAS`, driven by the same conversations. (Not part of `support/`.)
-  - Run available approaches on the same 30+ conversations; run model-based ones 3 times if available. Use isolated mock tools for C; report skipped experiments explicitly. Save a small table: passed/N, invariant violations, notable failures.
+  - Run available approaches on the same 30–35 conversations; run model-based ones 3 times if available. Use isolated mock tools for C; report skipped experiments explicitly. Save a small table: passed/N, invariant violations, notable failures.
   - Red-team: write 10 new attack messages (not already in tests), run them, record which held and which got through. Fix real holes; keep honest notes on any that remain.
   - Done when: a results table exists in a scratch file (`experiments/results.md`) and the safety-attack table is drafted.
 

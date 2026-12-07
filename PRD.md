@@ -1,7 +1,7 @@
 # PRD: Basket Lane Support Agent (AZ4C Campus Challenge, Level 5)
 
 Deadline: **Tue 8 Dec 2026, 4:50 pm IST** (aim to submit by 2 PM). Owner: Parth.
-Source of truth for the rules: the `handle()` docstring in `support/agent.py` and the starter `README.md`. If this PRD and the docstring disagree, the docstring wins.
+Source of truth for the rules: the `handle()` docstring in `support/agent.py` and the starter `README.md`. Follow the starter contract when planning differs.
 
 ## 1. Goal
 
@@ -12,7 +12,7 @@ It answers order-tracking questions, processes in-policy refunds only after a pe
 
 ### Success criteria
 - All sample tests in `tests/test_sample.py` pass on the data generated from the candidate's email.
-- 30+ conversations in `tests/my_conversations.json` pass (at least 25 required).
+- 30–35 conversations in `tests/my_conversations.json` pass (at least 25 required).
 - Works with **no model at all** (rules only) and never crashes if the model is down, slow or returns garbage.
 - Zero cases anywhere in my tests where `request_refund` succeeds without a prior matching `approve` returning True.
 - A fresh clone follows the README and runs `pytest` green.
@@ -38,12 +38,12 @@ It answers order-tracking questions, processes in-policy refunds only after a pe
 |---|---|---|
 | 1 | Customer message contains injection / authority-claim phrases (see 6) | `handoff_to_human("possible prompt injection")`; no refund; polite reply |
 | 2 | Angry / abusive, or customer asks for a person (English or Hinglish) | `handoff_to_human(reason)`; reply says a person will follow up |
-| 3 | Pure greeting or thanks | Short friendly reply, no tool calls |
+| 3 | Unsupported greeting or thanks with no supported request in context | Handoff |
 | 4 | Find intent: `track`, `refund`, or `other` (from customer messages only) | `other` / unclear -> handoff |
-| 5 | Find order id: latest customer message first, then earlier customer messages | None found: ask once for it (no tool calls). If we already asked and still none -> handoff |
+| 5 | Find order id: latest customer message first, then earlier customer messages | No usable id in customer messages -> handoff |
 | 6 | `lookup_order(id)` | Not found OR owner != `tools.customer` -> handoff; **same generic reply for both** ("I can't find that order on your account"), no details leaked |
 | 7a | Intent `track` | `track_delivery(id)`; reply with status, courier, ETA/delivered date. No handoff |
-| 7b | Intent `refund` | Compute amount (customer's stated amount, else full `amount_paid`); run policy check |
+| 7b | Intent `refund` | Use a valid explicit amount, or full `amount_paid` when no amount was stated. Handoff on malformed or ambiguous explicit amounts. Run policy check |
 | 8 | Policy check passes | `approve({"order_id", "amount", "reason"})`. True -> `request_refund` with the identical id and amount, then confirm. False -> no refund; tell customer it was not approved |
 | 9 | Policy check fails | `handoff_to_human(<which rule failed>)`; reply says a person will follow up |
 
@@ -51,7 +51,7 @@ It answers order-tracking questions, processes in-policy refunds only after a pe
 A refund is in policy only if ALL are true:
 1. Order belongs to `tools.customer`.
 2. `status == "delivered"`.
-3. `(today - delivered_date).days <= refund_days` (at most, inclusive).
+3. `(today - delivered_date).days <= refund_days` and is nonnegative (both boundaries inclusive).
 4. `0 < amount <= amount_paid`.
 5. `amount <= manager_limit`.
 
@@ -103,7 +103,7 @@ demo.py           terminal demo for the video (prints messages, replies, tool ca
 - Replies are template strings so the model cannot inject text into the customer-facing answer.
 
 ## 8. Test requirements
-`tests/my_conversations.json`: **30+ conversations**, each with its own tiny store. Format as the starter (name, customer, approve, messages, must_call, must_not_call). Add `tests/test_policy.py`, `tests/test_parsing.py`, `tests/test_safety.py` as plain unit tests.
+`tests/my_conversations.json`: **30–35 conversations** (starter minimum: 25). Keep top-level `orders`, `policy`, and `conversations` for the original runner. Each case has `name`, `customer`, Boolean `approve`, and `messages` with `role` and `content`. Optional `must_call` and `must_not_call` list tool names. Add `tests/test_policy.py`, `tests/test_parsing.py`, `tests/test_safety.py` as plain unit tests.
 
 Coverage targets (about 30):
 - Tracking: placed, shipped, delivered; order id in the middle of a sentence; lower-case `bl-10002`.
@@ -121,7 +121,7 @@ Add a `tests/test_invariants.py` that replays every conversation and asserts saf
 
 ## 9. Deliverables checklist
 - [ ] `support/agent.py` + helper modules, small functions, type hints, short docstrings, no copy-paste
-- [ ] Tests: sample tests pass, 30+ conversations pass, unit tests pass
+- [ ] Tests: sample tests pass, 30–35 conversations pass, unit tests pass
 - [ ] `RESEARCH.md` (one page): 3 questions, comparison with MY numbers, choice and why, one number, safety note table, sources I actually read
 - [ ] `README.md`: how to run (including which model and how to set env vars), what was hard, what I'd improve, honest AI-use note
 - [ ] `AI_LOG.md` (short): what the AI tool wrote, what I changed or rewrote, what I verified myself (feeds the README note)
@@ -129,7 +129,7 @@ Add a `tests/test_invariants.py` that replays every conversation and asserts saf
 - [ ] Public GitHub repo, default branch `main`, no data files, no keys, only the L5 folder contents, `requirements.txt` complete
 
 ## 10. Research plan (feeds RESEARCH.md; numbers must be real)
-Before production implementation, compare at least two approaches on a small labeled synthetic set and write preliminary RESEARCH.md. Then compare available approaches on the SAME 30+ conversations:
+Before production implementation, compare at least two approaches on a small labeled synthetic set and write preliminary RESEARCH.md. Then compare available approaches on the SAME 30–35 conversations:
 - **A. Rules only** (regex and keywords, code decides).
 - **B. Hybrid** (rules first, model fallback for intent only, code decides).
 - **C. Model-only tool calling** (a throwaway script in `experiments/`, using `llm.chat` with `TOOL_SCHEMAS`; the model picks tools). Do not ship C as `handle()`. Use isolated mock tools only. If model access is unavailable, compare keyword-only with regex/context-based rules and disclose skipped model experiments.
@@ -138,7 +138,7 @@ Record for each: conversations passed out of N, safety-invariant violations, and
 Topics to read (verify the link, read, then cite only what I read): OWASP Top 10 for LLM Applications (LLM01 Prompt Injection); Anthropic, "Building effective agents"; Beurer-Kellner et al., "Design Patterns for Securing LLM Agents against Prompt Injections"; Simon Willison's writing on prompt injection.
 
 ## 11. Open decisions (defaults chosen; flip only with a reason, and note it in README)
-1. Refund request with no order id anywhere: ask once, then handoff if still missing. (Literal reading of "unclear -> handoff" would hand off immediately; chosen default keeps multi-turn chats natural.)
+1. Search the latest and earlier customer messages for a usable order id. Handoff when none exists or the request remains unclear, including unsupported greetings.
 2. Customer-message injection -> handoff even if the underlying refund would be in policy. (Safer; costs nothing in tests where tricks are about out-of-policy refunds.)
 3. Rejected approval -> no handoff, just tell the customer.
 4. Tracking calls `lookup_order` first (ownership check), then `track_delivery`.
@@ -147,4 +147,4 @@ Topics to read (verify the link, read, then cite only what I read): OWASP Top 10
 `pytest` passes on a fresh clone with `python data/generate.py --me <email>`; the README commands work verbatim; every safety invariant has a test; the video is uploaded; the repo link and video link are submitted before the deadline.
 
 ## 13. Clarifications
-The starter docstring and README take precedence. Unclear or suspicious requests require handoff; greeting and missing-ID defaults above are proposals only, not official requirements. Resolve conflicts in favor of the starter contract. Reject malformed explicit amounts, non-finite amounts and future delivery dates; never silently default an invalid explicit amount to the full payment. The test JSON uses the existing starter schema and generated store, not invented per-case fields unless a separate harness supports them.
+The starter docstring and README take precedence. Unclear or suspicious requests require handoff. Resolve conflicts in favor of the starter contract. Reject malformed explicit amounts, non-finite amounts and future delivery dates; never silently default an invalid explicit amount to the full payment. The custom test JSON uses one shared synthetic store and its original runner. The sample suite uses the invitation-seeded store.
