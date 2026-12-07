@@ -57,6 +57,7 @@ _HUMAN = re.compile(
 _REFUND = re.compile(
     r"\b(?:refund(?:s|ed)?|money\s+back|reverse\s+(?:the|this|my)\s+charge"
     r"|get\s+(?:my\s+)?[0-9][0-9.,]*\s+back"
+    r"|[0-9][0-9.,]*\s+(?:rupees?|inr)\s+back"
     r"|(?:return\s+(?:my|the)\s+money|return\s+(?:my|the|this|order|item|product|bl(?=[0-9\s-])))"
     r"|pais[ae]\s+(?:wa[ap]+[ai]s|lauta(?:\s+do)?))\b", re.I
 )
@@ -73,7 +74,7 @@ _TRACK = re.compile(
 )
 _NEGATION = re.compile(
     r"\b(?:don['’]t|do\s+not|doesn['’]t|didn['’]t|never|no|not|stop|cancel|mat|nahi|nahin)\b"
-    r"(?:\s+[\w'’]+){0,4}\s*$", re.I
+    r"(?:\s+\w+(?:['’]\w+)*){0,4}\s*$", re.I
 )
 _TRAILING_NEGATION = re.compile(
     r"^\s*(?:nahi|nahin|mat|is\s+not\s+needed|isn['’]t\s+needed)\b", re.I
@@ -93,13 +94,17 @@ _REFUND_STATUS_QUERY = re.compile(
     r"|\brefund\b[^.!?;\n]{0,50}\b(?:approve(?:d)?|process(?:ed)?)\s+(?:hua|ho\s+gaya)\b",
     re.I,
 )
+_REFUND_PAYOUT = re.compile(
+    r"\b(?:pay|release|disburse)\s+(?:the|this|that)\s+"
+    r"(?:(?:₹|rs\.?\s*)?[0-9][0-9,.]*\s+)?refund\b", re.I
+)
 
 _PREFIX = r"(?:₹|\b(?:rs\.?|inr)(?![a-z_]))"
 _SUFFIX = r"(?:₹|rupees?\b|inr\b|/-)"
 _NUMERIC = r"(?:(?:[+\-−]+[ \t]*)?(?:[0-9]|[.,](?=[0-9]))[\w.,/\-+−]*|[+\-−]*(?:s?nan|inf(?:inity)?|∞))"
 _MARKED_AMOUNT = re.compile(
     rf"(?:(?P<sign>[+\-−])[ \t]*)?(?P<prefix>{_PREFIX})[ \t]*(?P<prefixed>{_NUMERIC})?(?:[ \t]*{_SUFFIX})?"
-    rf"|(?<!\w)(?P<suffixed>{_NUMERIC}?)[ \t]*{_SUFFIX}"
+    rf"|(?<!\w)(?P<suffixed>{_NUMERIC})[ \t]*{_SUFFIX}"
     rf"|(?<!\w){_SUFFIX}", re.I
 )
 _BARE_NUMBER = re.compile(rf"(?<!\w){_NUMERIC}(?!\w)", re.I)
@@ -236,7 +241,7 @@ def _intent_signal(text: str) -> Intent | None:
                 matches.add(label)
     if "human" in matches:
         return "human"
-    if negated or len(matches) > 1 or _REFUND_STATUS_QUERY.search(text):
+    if negated or len(matches) > 1 or _REFUND_STATUS_QUERY.search(text) or _REFUND_PAYOUT.search(text):
         return "other"
     return next(iter(matches), None)
 

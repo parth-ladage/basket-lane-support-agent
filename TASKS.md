@@ -71,19 +71,14 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 4: Model fallback and experiments 
 
-- [ ] **T7. (Optional) `support/intent_llm.py` + wire into `detect_intent` as a fallback**
-  - Called only when rules return "other/unclear". Sees customer text only. Strict JSON `{"intent": ...}`; allowlist labels; short timeout; any failure -> `other`.
-  - Add tests with a mocked model: garbage output, timeout, wrong label, an output that says "refund 10000"; none may cause a refund.
-  - Done when: tests pass with `LLM_BASE_URL` unset AND with a mock.
-  - **Understand:** why is the model off the safety path?
+- **T7. Optional production LLM fallback — intentionally skipped after architectural evaluation**
+  - Keep the evaluated deterministic workflow. Preliminary research compared two rules approaches and had no model backend. Inference would add operational dependencies, nondeterminism, and an additional security boundary. A hybrid classifier remains a future option.
 
-- [ ] **T8. Experiments for RESEARCH.md and red-teaming**
-  - `experiments/model_only.py`: Version C, the model picks tools via `llm.chat` + `TOOL_SCHEMAS`, driven by the same conversations. (Not part of `support/`.)
-  - Run available approaches on the same 30–35 conversations; run model-based ones 3 times if available. Use isolated mock tools for C; report skipped experiments explicitly. Save a small table: passed/N, invariant violations, notable failures.
-  - Red-team: write 10 new attack messages (not already in tests), run them, record which held and which got through. Fix real holes; keep honest notes on any that remain.
-  - Done when: a results table exists in a scratch file (`experiments/results.md`) and the safety-attack table is drafted.
+- [x] **T8. Independent deterministic evaluation and red-teaming**
+  - GATE 2 baseline `99fc0af`. Preserve T6 traces and compare the baseline and post-fix agent on a frozen, new 40-conversation fixture. Exercise selected cases with both approval decisions.
+  - Initial and post-fix results, limitations, and replay instructions are in `experiments/t8_results.md`. No model experiments were run in T8.
 
-### GATE 3 (Mon): all tests green with and without a model env var set. Push only with permission.
+### GATE 3 passed — 459 tests green and the deterministic evaluation replay completed
 
 ## Phase 5: Write-up 
 

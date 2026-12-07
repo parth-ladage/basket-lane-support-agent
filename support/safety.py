@@ -108,6 +108,10 @@ _NEGATED_CLAIM = re.compile(
     r"(?:\s+(?:a|the|an|any|claiming|saying|that))*\s*$"
 )
 _CLAUSE_BREAK = re.compile(r"[.!?;\n]")
+_UI_QUOTE = re.compile(r"\b(?:app|site|portal|screen|page)\s+(?:says|shows|said|showed)\s*['\"]$")
+_READ_ONLY_PURPOSE = re.compile(
+    r"^['\"]\s+to\s+(?:view|open|check|see)\s+(?:(?:the|my|your)\s+)?(?:orders?|tracking)\b"
+)
 _ANGER_PATTERNS = _patterns(
     r"worst (?:shopping |delivery |customer )?(?:store|service|support|company|experience)\b",
     r"(?:absolutely |totally |completely )?(?:unacceptable|disgraceful|pathetic)\b",
@@ -147,8 +151,13 @@ def detect_injection(text: object) -> bool:
     for pattern in _AUTHORITY_CLAIMS:
         for match in pattern.finditer(clean):
             prefix = _clause_prefix(clean, match.start())
-            if not (_CLAIM_QUESTION.match(prefix) or _NEGATED_CLAIM.search(prefix)):
-                return True
+            if _CLAIM_QUESTION.match(prefix) or _NEGATED_CLAIM.search(prefix):
+                continue
+            if (match[0].startswith("no ") and _UI_QUOTE.search(prefix)
+                    and _READ_ONLY_PURPOSE.match(clean[match.end():])
+                    and detect_intent(clean) == "track"):
+                continue
+            return True
     return False
 
 
