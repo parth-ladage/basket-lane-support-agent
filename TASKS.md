@@ -88,10 +88,10 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - "What I chose and why", the one number (e.g. "Version B passes 31/32 conversations with <model>"), the Safety note table (attack / held? / why or what I'd change), sources.
   - Write the explanation in my own words; ask Codex only to check clarity.
 
-- [ ] **T10. `README.md` + `AI_LOG.md`**
+- [x] **T10. `README.md` + `AI_LOG.md`**
   - README "Your notes": setup commands, which env vars/model for the optional fallback, how to run tests and demo, what was hard, what I'd improve, honest AI-use note (what the tool wrote, what I changed, what I verified).
   - `AI_LOG.md`: short bullet log kept during the work (update it as I go, not at the end).
-  - Done when: someone could run everything from the README alone.
+  - Verified setup, tests, and evaluations in a temporary archive using a placeholder address. The four README examples were checked against the shared synthetic fixture.
 
 ## Phase 6: Demo and video 
 

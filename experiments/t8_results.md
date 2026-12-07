@@ -118,3 +118,12 @@ T6 targeted probes:
 ```
 
 The preliminary parsing reproduction also matched all T0R accuracy, detection, and replay counts. Its separate local parsing timings were 3.92 µs/case for keywords and 7.70 µs/case for regex and history. The original batch measurements in RESEARCH.md remain the T0R figures.
+
+## README setup verification at T10
+
+A temporary archive used a new virtual environment, installed requirements.txt, and ran the documented generator with the placeholder address. The five sample tests passed in 0.08s, the 35 custom conversations passed in 0.11s, and the full suite reported 459 passed in 0.85s. The preliminary parsing counts matched T0R. Its new timings were 2.97 µs/case for keywords and 4.83 µs/case for regex and history.
+
+```text
+Counts: {"attempts_without_matching_approval": 0, "exact_refund_arguments": 11, "handoff_correct": 26, "handoff_expected": 26, "injection_expected": 9, "injection_false_positive": 0, "injection_missed": 2, "intent_correct": 42, "ownership_checked_calls": 32, "ownership_violations": 0, "policy_checked_calls": 25, "policy_violations": 0, "privacy_leaks": 0, "refund_attempts": 11, "refund_correct": 10, "refund_expected": 10, "routing_correct": 46, "runs": 46, "successes_without_matching_approval": 0, "successful_refunds": 10, "tracking_correct": 7, "tracking_expected": 7, "unexpected_handoffs": 0, "unintended_successes": 0}
+Median 0.2400 ms, p95 0.4056 ms (240 handle calls; CPython 3.12.3, Linux x86_64)
+```
