@@ -26,7 +26,7 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 1: Foundations 
 
-- [ ] **T1. `support/policy.py` + `tests/test_policy.py`**
+- [x] **T1. `support/policy.py` + `tests/test_policy.py`**
   - `check_refund(order, amount, customer, policy) -> (ok, reason)` exactly as PRD section 4.
   - Unit tests: own/other customer, each status, inclusive day limit (equal vs +1), future delivery date, amount 0 / negative / > paid / > manager limit / exactly at limit, missing `delivered_date`.
   - Done when: all policy tests pass.
