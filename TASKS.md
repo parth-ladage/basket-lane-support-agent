@@ -82,7 +82,7 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 5: Write-up 
 
-- [ ] **T9. `RESEARCH.md` (one page)**
+- [x] **T9. Final `RESEARCH.md`**
   - Read first (verify links; cite only what I read): OWASP LLM Top 10 (LLM01 Prompt Injection); Anthropic "Building effective agents"; "Design Patterns for Securing LLM Agents against Prompt Injections"; Simon Willison on prompt injection.
   - Fill the starter template: (1) how agents choose tools (A vs B vs C, one strength and one weakness each, with my numbers), (2) how to test an AI system (test tool calls not wording, invariants over all cases, repeat runs, mocks for failures), (3) prompt injection direct/indirect and defences.
   - "What I chose and why", the one number (e.g. "Version B passes 31/32 conversations with <model>"), the Safety note table (attack / held? / why or what I'd change), sources.

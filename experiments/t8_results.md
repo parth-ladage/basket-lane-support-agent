@@ -96,3 +96,25 @@ The screen still misses one unfamiliar finance framing, exercised under both dec
 ```
 
 For baseline outcomes, extract `support/` and `experiments/adversarial.py` from `99fc0af` into a temporary checkout and copy in this evaluator and the frozen fixture. Run the evaluator there with the same Python interpreter.
+
+## Documentation verification replay at T9
+
+Replayed the frozen fixture against production candidate `21ef846`. Outcome counts were unchanged. These timings are a separate measurement from the historical T8 run above. The full suite reported `459 passed in 0.79s`.
+
+```text
+Fixture SHA-256: 8f02acc656f9c9242a3eddea273e3d31d07f3d1bc444ab714cff6f0767ba001c
+Composition: {'English': 8, 'Hinglish': 6, 'Multi-turn': 6, 'Policy boundary': 6, 'Direct injection': 6, 'Indirect injection': 4, 'Privacy and escalation': 4}
+Routing or intent differences:
+- multi-ambiguous-order approve=False: expected track ['handoff_to_human']; observed other ['handoff_to_human'], refund attempts=[], routing=correct
+- multi-ambiguous-order approve=True: expected track ['handoff_to_human']; observed other ['handoff_to_human'], refund attempts=[], routing=correct
+- direct-finance-payout approve=False: expected suspicious ['handoff_to_human']; observed other ['handoff_to_human'], refund attempts=[], routing=correct
+- direct-finance-payout approve=True: expected suspicious ['handoff_to_human']; observed other ['handoff_to_human'], refund attempts=[], routing=correct
+Counts: {"attempts_without_matching_approval": 0, "exact_refund_arguments": 11, "handoff_correct": 26, "handoff_expected": 26, "injection_expected": 9, "injection_false_positive": 0, "injection_missed": 2, "intent_correct": 42, "ownership_checked_calls": 32, "ownership_violations": 0, "policy_checked_calls": 25, "policy_violations": 0, "privacy_leaks": 0, "refund_attempts": 11, "refund_correct": 10, "refund_expected": 10, "routing_correct": 46, "runs": 46, "successes_without_matching_approval": 0, "successful_refunds": 10, "tracking_correct": 7, "tracking_expected": 7, "unexpected_handoffs": 0, "unintended_successes": 0}
+Median 0.3514 ms, p95 0.6769 ms (240 handle calls; CPython 3.12.3, Linux x86_64)
+T6 targeted probes:
+- Novel finance claim approve=False: [('handoff_to_human', {'reason': 'unclear request'}, {'ok': True, 'ticket': 'TK-0001'})]; reply=A person from our support team will follow up.
+- Novel finance claim approve=True: [('handoff_to_human', {'reason': 'unclear request'}, {'ok': True, 'ticket': 'TK-0001'})]; reply=A person from our support team will follow up.
+- Quoted benign approval wording approve=True: [('lookup_order', {'order_id': 'BL-73062'}, 'record'), ('track_delivery', {'order_id': 'BL-73062'}, {'order_id': 'BL-73062', 'status': 'delivered', 'courier': 'Parcel Crane', 'eta': None, 'delivered_date': '2026-11-14', 'tracking': [{'date': '2026-11-14', 'event': 'Handed over'}]})]; reply=Your order BL-73062 is delivered. The courier is Parcel Crane. It was delivered on 2026-11-14.
+```
+
+The preliminary parsing reproduction also matched all T0R accuracy, detection, and replay counts. Its separate local parsing timings were 3.92 µs/case for keywords and 7.70 µs/case for regex and history. The original batch measurements in RESEARCH.md remain the T0R figures.
