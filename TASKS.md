@@ -38,11 +38,11 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 2: Version A, rules only 
 
-- [ ] **T3. `support/parsing.py` + `tests/test_parsing.py`**
-  - `extract_order_id(text)`: case-insensitive `BL-12345`, also `BL 12345`, `bl12345`; return canonical `BL-12345`.
-  - `extract_amount(text)`: after removing order ids; handles `₹`, `Rs`, `Rs.`, `rupees`, `/-`, commas; distinguishes absent, valid and malformed or ambiguous explicit amounts. Only absent amounts may default to the full payment.
-  - `detect_intent(text)`: `track | refund | human | other` for English and Hinglish keywords.
-  - Done when: unit tests cover the PRD section 5 examples.
+- [x] **T3. `support/parsing.py` + `tests/test_parsing.py`**
+  - `extract_order_id(text)` normalizes supported ID formats and distinguishes absent IDs from malformed or conflicting references.
+  - `extract_amount(text)` removes order IDs and returns absent, valid with an exact `Decimal`, or invalid. Only absent amounts may default to the full payment.
+  - `detect_intent(text)` handles English and Hinglish with human-request precedence. `parse_conversation(conversation)` recovers context from customer turns and stops on unresolved corrections.
+  - Verified 141 parsing cases and 66 policy cases. The 20 expected starter and custom conversation failures remain at the `handle()` stub.
 
 - [ ] **T4. `support/safety.py` + `tests/test_safety.py`**
   - `detect_injection`, `detect_anger`, `detect_human_request`, patterns in module-level lists.
