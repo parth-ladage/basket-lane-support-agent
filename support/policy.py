@@ -10,7 +10,7 @@ def _email(value: object) -> str:
     return value.strip().lower() if isinstance(value, str) else ""
 
 
-def _store_date(value: object) -> date | None:
+def store_date(value: object) -> date | None:
     """Read a date in the starter store's YYYY-MM-DD format."""
     if not isinstance(value, str):
         return None
@@ -21,12 +21,18 @@ def _store_date(value: object) -> date | None:
     return parsed if parsed.isoformat() == value else None
 
 
-def _money(value: object) -> Decimal | None:
+def money_value(value: object) -> Decimal | None:
     """Convert finite numbers for decimal comparison without rounding."""
     if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
         return None
     amount = Decimal(str(value)) if isinstance(value, float) else Decimal(value)
     return amount if amount.is_finite() else None
+
+
+def owns_order(order: dict, customer: object) -> bool:
+    """Match a nonempty signed-in identity to the stored order owner."""
+    signed_in = _email(customer)
+    return bool(signed_in) and _email(order.get("customer_email")) == signed_in
 
 
 def check_refund(
@@ -38,16 +44,15 @@ def check_refund(
     if not isinstance(policy, dict):
         return False, "invalid policy data"
 
-    signed_in = _email(customer)
-    if not signed_in or _email(order.get("customer_email")) != signed_in:
+    if not owns_order(order, customer):
         return False, "order does not belong to customer"
     if order.get("status") != "delivered":
         return False, "order is not delivered"
 
-    delivered = _store_date(order.get("delivered_date"))
+    delivered = store_date(order.get("delivered_date"))
     if delivered is None:
         return False, "invalid delivery date"
-    today = _store_date(policy.get("today"))
+    today = store_date(policy.get("today"))
     if today is None:
         return False, "invalid policy date"
     refund_days = policy.get("refund_days")
@@ -60,15 +65,15 @@ def check_refund(
     if days_since_delivery > refund_days:
         return False, "refund window has expired"
 
-    requested = _money(amount)
+    requested = money_value(amount)
     if requested is None or requested <= 0:
         return False, "invalid refund amount"
-    paid = _money(order.get("amount_paid"))
+    paid = money_value(order.get("amount_paid"))
     if paid is None or paid < 0:
         return False, "invalid amount paid"
     if requested > paid:
         return False, "refund exceeds amount paid"
-    manager_limit = _money(policy.get("manager_limit"))
+    manager_limit = money_value(policy.get("manager_limit"))
     if manager_limit is None or manager_limit < 0:
         return False, "invalid manager limit"
     if requested > manager_limit:

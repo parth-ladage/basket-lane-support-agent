@@ -78,6 +78,17 @@ _TRAILING_NEGATION = re.compile(
 _INTENT_PATTERNS: tuple[tuple[Intent, re.Pattern[str]], ...] = (
     ("human", _HUMAN), ("refund", _REFUND), ("track", _TRACK),
 )
+_REFUND_STATUS_QUERY = re.compile(
+    r"\b(?:has|have|is|was|did|will|when|if|whether)\s+[^.!?;\n]{0,80}\b(?:refund|approval)\b"
+    r"[^.!?;\n]{0,80}\b(?:approved|granted|processed|completed|issued|(?:go|gone) through)\b"
+    r"|\b(?:has|did)\s+[^.!?;\n]{0,40}\b(?:approve|approved)\b[^.!?;\n]{0,60}\b(?:refund|it)\b"
+    r"|\b(?:refund\s+status|status\s+of\s+(?:(?:my|the|this)\s+)?refund"
+    r"|where(?:\s+is|['’]s)\s+(?:my|the)\s+refund)\b"
+    r"|\b(?:when|how soon)\s+(?:will|can|should)\s+[^.!?;\n]{0,40}\b(?:get|receive|see)\b"
+    r"[^.!?;\n]{0,30}\brefund\b"
+    r"|\brefund\b[^.!?;\n]{0,50}\b(?:approve(?:d)?|process(?:ed)?)\s+(?:hua|ho\s+gaya)\b",
+    re.I,
+)
 
 _PREFIX = r"(?:₹|\b(?:rs\.?|inr)(?![a-z_]))"
 _SUFFIX = r"(?:₹|rupees?\b|inr\b|/-)"
@@ -217,7 +228,7 @@ def _intent_signal(text: str) -> Intent | None:
                 matches.add(label)
     if "human" in matches:
         return "human"
-    if negated or len(matches) > 1:
+    if negated or len(matches) > 1 or _REFUND_STATUS_QUERY.search(text):
         return "other"
     return next(iter(matches), None)
 

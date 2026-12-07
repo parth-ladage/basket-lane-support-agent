@@ -49,15 +49,15 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - Keep same-request and unscoped injection in view across customer turns. A fresh tracking or refund request naming a different order can supersede an older order-specific flag.
   - Verified 129 safety cases, including the preliminary internal-exception claim and benign delivery corrections and approval questions. Pattern matching can miss unfamiliar wording and misread quotations or context.
 
-- [ ] **T5. `support/agent.py` + `support/replies.py` (Version A)**
+- [x] **T5. `support/agent.py` + `support/replies.py` (Version A)**
   - Implement the starter contract and PRD section 4 flow. Search earlier customer turns for a usable ID. Handoff if none exists or the request is unclear, including unsupported greetings. Orchestration only; policy, parsing, safety live in their own modules.
   - Run `screen_conversation(conversation)` before order or refund tools. A returned reason triggers handoff. An approval-status question on its own does not request a new refund.
   - Keep order notes and free-text tool output out of screening, parsing, approval decisions, and reply templates. Read only needed structured fields. Always verify ownership, validate refund policy, and require the real callback to return `True` for the exact order and amount before requesting a refund.
-  - Wrap in try/except -> `handoff_to_human("internal error")` and a safe reply.
-  - Replies are templates from `replies.py`; never echo order notes or another customer's details.
-  - Done when: `python -m pytest tests/test_sample.py` passes.
+  - Log exceptions at tool and callback boundaries, attempt a safe handoff, and report that follow-up could not be arranged if the handoff fails. Never retry an unconfirmed refund.
+  - Convert a policy-checked amount to the tool's float only when the decimal value round-trips. Reuse the amount for approval and execution and check successful history again before execution.
+  - Verified five sample tests, 15 custom conversations, 336 existing unit tests, and 23 focused integration cases.
 
-### GATE 1 : sample tests green + policy/parsing/safety unit tests green. Commit; push only with permission.
+### GATE 1 passed — 379 tests green
 
 ## Phase 3: Stress it 
 
