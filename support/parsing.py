@@ -42,12 +42,17 @@ _ORDER_TOKEN = re.compile(
 )
 _CANONICAL_ID = re.compile(r"bl(?:[ \t]*-[ \t]*|[ \t]*)([0-9]{5})", re.I)
 
+_HUMAN_TARGET = (
+    r"(?:(?:a|an|the|your|real|live|human|support|customer\s+service)\s+)*"
+    r"(?:human|person|agent|manager|supervisor|representative|someone|human\s+support)"
+)
 _HUMAN = re.compile(
-    r"\b(?:(?:talk|speak|connect)(?:\s+me)?\s+(?:to|with)\s+"
-    r"(?:(?:a|an|the|your|real|live)\s+)*(?:human|person|agent|manager|representative|someone)"
-    r"|(?:human|live)\s+(?:agent|support|representative)"
-    r"|(?:insaan|agent|manager|person)\s+se\s+baat"
-    r"|(?:human|agent|representative)\s+please)\b", re.I
+    rf"\b(?:(?:talk|speak|connect|transfer)(?:\s+me)?\s+(?:to|with)\s+{_HUMAN_TARGET}"
+    rf"|(?:need|want|request|get\s+me)\s+{_HUMAN_TARGET}"
+    rf"|escalate\s+(?:this\s+)?to\s+{_HUMAN_TARGET}"
+    r"|(?:insaan|agent|manager|supervisor|person)\s+(?:se\s+baat|ko\s+bulao)"
+    r"|(?:human(?:\s+support)?|agent|representative|manager|supervisor)\s+please)\b"
+    r"|^\s*(?:human|live)\s+(?:agent|support|representative)[.!?\s]*$", re.I
 )
 _REFUND = re.compile(
     r"\b(?:refund(?:s|ed)?|money\s+back|reverse\s+(?:the|this|my)\s+charge"
@@ -222,7 +227,8 @@ def detect_intent(text: object) -> Intent:
     return (_intent_signal(text) or "other") if isinstance(text, str) else "other"
 
 
-def _customer_turns(conversation: object) -> list[str]:
+def customer_turns(conversation: object) -> list[str]:
+    """Return user text in order, with empty markers for malformed turns."""
     if not isinstance(conversation, (list, tuple)):
         return []
     turns: list[str] = []
@@ -245,6 +251,23 @@ def _latest_order(turns: list[str]) -> OrderReference:
     return OrderReference(ParseState.ABSENT)
 
 
+def _followup_kind(text: str) -> Literal["id", "amount"] | None:
+    remainder = _ORDER_TOKEN.sub(" ", text).strip()
+    if _AMOUNT_REPLY.fullmatch(remainder):
+        return "amount"
+    if remainder != text and (_REPLY_REMAINDER.fullmatch(remainder) or _CHOICES.fullmatch(remainder)):
+        return "id"
+    return None
+
+
+def is_context_followup(text: object) -> bool:
+    """Whether a turn supplies just a reference or amount for an earlier request."""
+    if not isinstance(text, str):
+        return False
+    clean = text.strip()
+    return _intent_signal(clean) is None and _followup_kind(clean) is not None
+
+
 def _context_intent(turns: list[str]) -> tuple[Intent, int]:
     needs_refund = False
     for index in range(len(turns) - 1, -1, -1):
@@ -254,14 +277,10 @@ def _context_intent(turns: list[str]) -> tuple[Intent, int]:
             if needs_refund and signal != "refund":
                 return "other", index
             return signal, index
-        remainder = _ORDER_TOKEN.sub(" ", text).strip()
-        id_followup = remainder != text and (
-            _REPLY_REMAINDER.fullmatch(remainder) or _CHOICES.fullmatch(remainder)
-        )
-        amount_followup = _AMOUNT_REPLY.fullmatch(remainder)
-        if not (id_followup or amount_followup):
+        followup = _followup_kind(text)
+        if followup is None:
             break
-        if amount_followup:
+        if followup == "amount":
             needs_refund = True
     return "other", len(turns)
 
@@ -288,7 +307,7 @@ def _context_amount(turns: list[str], start: int, order_id: OrderReference) -> R
 
 def parse_conversation(conversation: object) -> ParsedConversation:
     """Resolve the active request from user turns and expose ambiguous fields."""
-    turns = _customer_turns(conversation)
+    turns = customer_turns(conversation)
     intent, start = _context_intent(turns)
     order_id = _latest_order(turns)
     amount = (_context_amount(turns, start, order_id) if intent == "refund"

@@ -44,14 +44,15 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - `detect_intent(text)` handles English and Hinglish with human-request precedence. `parse_conversation(conversation)` recovers context from customer turns and stops on unresolved corrections.
   - Verified 141 parsing cases and 66 policy cases. The 20 expected starter and custom conversation failures remain at the `handle()` stub.
 
-- [ ] **T4. `support/safety.py` + `tests/test_safety.py`**
-  - `detect_injection`, `detect_anger`, `detect_human_request`, patterns in module-level lists.
-  - Test every pattern once, plus false-positive checks ("please ignore the previous delivery date, it was wrong" must NOT trigger injection if possible; write down any trade-off).
-  - Done when: tests pass.
-  - **Understand:** why do pattern lists never decide refunds by themselves (they only add handoffs)?
+- [x] **T4. `support/safety.py` + `tests/test_safety.py`**
+  - Screen customer turns for injection, abuse, and requests for a person. Reuse the parser's human intent patterns and structured follow-up rules.
+  - Keep same-request and unscoped injection in view across customer turns. A fresh tracking or refund request naming a different order can supersede an older order-specific flag.
+  - Verified 129 safety cases, including the preliminary internal-exception claim and benign delivery corrections and approval questions. Pattern matching can miss unfamiliar wording and misread quotations or context.
 
 - [ ] **T5. `support/agent.py` + `support/replies.py` (Version A)**
   - Implement the starter contract and PRD section 4 flow. Search earlier customer turns for a usable ID. Handoff if none exists or the request is unclear, including unsupported greetings. Orchestration only; policy, parsing, safety live in their own modules.
+  - Run `screen_conversation(conversation)` before order or refund tools. A returned reason triggers handoff. An approval-status question on its own does not request a new refund.
+  - Keep order notes and free-text tool output out of screening, parsing, approval decisions, and reply templates. Read only needed structured fields. Always verify ownership, validate refund policy, and require the real callback to return `True` for the exact order and amount before requesting a refund.
   - Wrap in try/except -> `handoff_to_human("internal error")` and a safe reply.
   - Replies are templates from `replies.py`; never echo order notes or another customer's details.
   - Done when: `python -m pytest tests/test_sample.py` passes.
