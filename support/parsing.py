@@ -63,8 +63,11 @@ _REFUND = re.compile(
 _TRACK = re.compile(
     r"\b(?:track(?:ing)?|status|eta|(?:where(?:['’]s|\s+is)|how\s+far\s+is)\s+"
     r"(?:my|the|this|our|order|parcel|delivery|package|bl(?=[0-9\s-]))|where\s+bl(?=[0-9\s-])"
+    r"|where\s+(?:my|the|this|our)\s+(?:order|parcel|package|delivery)"
     r"|(?:order|parcel|package|delivery)\s+(?:kahaan?|kahan?|kidhar)"
+    r"|(?:kahaan?|kahan?|kidhar)\s+hai\s+(?:mera\s+)?(?:order|parcel|package)"
     r"|kab\s+(?:tak|aayega|ayega|aayegi|pahuchega|pahunchega|mileg[ai])"
+    r"|when\s+[^.!?;\n]{1,50}\bwas\s+delivered"
     r"|when\s+(?:will|is|should)\b.{0,40}\b(?:arrive|arriving|deliver(?:ed|y)?|come|coming|reach))\b",
     re.I,
 )
@@ -86,6 +89,7 @@ _REFUND_STATUS_QUERY = re.compile(
     r"|where(?:\s+is|['’]s)\s+(?:my|the)\s+refund)\b"
     r"|\b(?:when|how soon)\s+(?:will|can|should)\s+[^.!?;\n]{0,40}\b(?:get|receive|see)\b"
     r"[^.!?;\n]{0,30}\brefund\b"
+    r"|\b(?:update|news)\s+(?:on|about|regarding)\s+(?:(?:my|the|this)\s+)?refund\b"
     r"|\brefund\b[^.!?;\n]{0,50}\b(?:approve(?:d)?|process(?:ed)?)\s+(?:hua|ho\s+gaya)\b",
     re.I,
 )
@@ -136,12 +140,16 @@ _AMOUNT_REPLY = re.compile(
     rf"(?:\s*{_CHOICE}\s*{_REPLY_AMOUNT_TOKEN})*{_NUMBER_REPLY_SUFFIX}",
     re.I,
 )
+_WRITTEN_NUMBER = (
+    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|"
+    r"forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)"
+)
 _UNSUPPORTED_MONEY = re.compile(
     r"(?:[$€£]\s*\d|\b(?:usd|eur|gbp)\s*\d|\d\s*(?:dollars?|euros?|pounds?)\b"
     r"|\b(?:refund(?:\s+(?:me|of))?|amount\s+is)\s+"
-    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|"
-    r"forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\s+"
-    r"(?:hundred|thousand|million)\b"
+    rf"{_WRITTEN_NUMBER}\b(?:(?:[\s-]+(?:{_WRITTEN_NUMBER}|million)){{0,3}}\b)"
+    r"(?=\s*(?:[.!?,]|$|(?:for|on|please|only|or|and|to|ya|instead)\b))"
     r"|\brefund(?:\s+(?:me|of|for))?\s+[0-9]+\s+(?:hundred|thousand|lakh|crore|million)\b)",
     re.I,
 )

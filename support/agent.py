@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 from threading import Lock
 from typing import Callable, TypeGuard
+from weakref import WeakKeyDictionary
 
 from support import replies
 from support.parsing import ParseState, RefundAmount, parse_conversation
@@ -17,6 +18,7 @@ from support.tools import ToolBox
 
 _LOG = logging.getLogger(__name__)
 _REFUND_LOCK = Lock()
+_UNCONFIRMED_REFUNDS: WeakKeyDictionary[ToolBox, set[str]] = WeakKeyDictionary()
 
 
 def handle(conversation: list[dict], tools: ToolBox, approve: Callable[[dict], bool]) -> dict:
@@ -136,6 +138,15 @@ def _already_refunded(tools: ToolBox, order_id: str, amount: float) -> bool:
     return False
 
 
+def _prior_refund_reply(tools: ToolBox, order_id: str, amount: float) -> str | None:
+    """Read duplicate and uncertain outcomes while holding the refund lock."""
+    if _already_refunded(tools, order_id, amount):
+        return replies.REFUND_ALREADY_ISSUED
+    if order_id in _UNCONFIRMED_REFUNDS.get(tools, ()):
+        return replies.REFUND_PENDING_REVIEW
+    return None
+
+
 def _refund(
     tools: ToolBox,
     approve: Callable[[dict], bool],
@@ -150,8 +161,9 @@ def _refund(
     amount = _tool_amount(selected)
     if amount is None:
         return _handoff(tools, "refund amount cannot be represented exactly")
-    if _already_refunded(tools, order_id, amount):
-        return replies.REFUND_ALREADY_ISSUED
+    with _REFUND_LOCK:
+        if prior_reply := _prior_refund_reply(tools, order_id, amount):
+            return prior_reply
 
     args = {"order_id": order_id, "amount": amount, "reason": "customer requested a refund"}
     approval_request = args.copy()
@@ -164,10 +176,11 @@ def _refund(
 
     # Keep the final duplicate check and simulated refund together across calls.
     with _REFUND_LOCK:
-        if _already_refunded(tools, order_id, amount):
-            return replies.REFUND_ALREADY_ISSUED
+        if prior_reply := _prior_refund_reply(tools, order_id, amount):
+            return prior_reply
         result = _call("request_refund", lambda: tools.request_refund(**args))
-
-    if _succeeded(result):
-        return replies.REFUND_CONFIRMED
+        if _succeeded(result):
+            return replies.REFUND_CONFIRMED
+        if not _already_refunded(tools, order_id, amount):
+            _UNCONFIRMED_REFUNDS.setdefault(tools, set()).add(order_id)
     return _handoff(tools, "refund outcome unconfirmed", replies.REFUND_UNCONFIRMED)

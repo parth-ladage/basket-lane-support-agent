@@ -77,6 +77,7 @@ def test_unrelated_numbers_are_not_amounts(text):
     "refund ₹500 or ₹700", "refund 500 or 700", "refund ₹500 to 700",
     "refund 500 and 700 rupees", "500 or 700", "₹500 - 700",
     "refund 500 and 500", "refund 1 499", "refund five hundred", "refund USD 500",
+    "refund twenty-five for BL-46230", "refund twelve or fourteen for BL-46230",
     "refund 5 hundred", "refund between 500 and 700", "refund around ₹500",
 ])
 def test_invalid_amounts_do_not_become_absent(text):

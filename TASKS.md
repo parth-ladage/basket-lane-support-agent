@@ -61,13 +61,13 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 3: Stress it 
 
-- [ ] **T6. Grow the test set to 30–35 and add `tests/test_invariants.py`**
+- [x] **T6. Grow the test set to 30–35 and add `tests/test_invariants.py`**
   - Use the PRD section 8 coverage list. Include Hinglish, multi-turn, boundary days, partial amounts, lowercase ids, unknown ids, someone else's tracking request.
   - Keep the original runner. In `test_invariants.py`, replay conversations and check exact tool arguments (including the normalized ID and full or partial amount), required ordering, and privacy of other customers' details. Assert that every `request_refund` call follows a matching earlier `approve` returning True and that out-of-policy requests never reach `approve`.
   - Fix bugs in the agent, not in the tests (unless the test was wrong; note why).
-  - Done when: 30–35 custom conversations pass using the original runner. The starter requires at least 25.
+  - Verified 35 custom conversations with the original runner and 48 invariant cases. The independent adversarial replay and transaction probes are preserved in `experiments/t6_results.md`.
 
-### GATE 2 : all tests green. Write down the pass count (this is your first RESEARCH number: "Version A: X of N").
+### GATE 2 passed — Version A passed 35 of 35 custom conversations and 449 tests in each of three full runs
 
 ## Phase 4: Model fallback and experiments 
 

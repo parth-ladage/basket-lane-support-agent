@@ -12,6 +12,10 @@ REFUND_DECLINED = "Your refund wasn't approved, so no refund was issued."
 REFUND_CONFIRMED = "Your refund has been issued."
 REFUND_ALREADY_ISSUED = "That refund has already been issued."
 REFUND_UNCONFIRMED = "I couldn't confirm that your refund was issued."
+REFUND_PENDING_REVIEW = (
+    "An earlier refund for this order is still unconfirmed. "
+    "Please contact our support team before requesting another refund."
+)
 
 _STATUS_LABELS = {
     "placed": "placed",
