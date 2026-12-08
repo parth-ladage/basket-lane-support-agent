@@ -107,7 +107,11 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
   - 4:40 to 5:00: show `pytest` passing; mention what I'd improve.
   - Upload unlisted (YouTube, Loom or Drive); open the link in a private window to check it plays.
 
-## Phase 7: Submit 
+## Phase 7: Submit
+
+- [x] **Candidate local verification and publication preparation**
+  - Candidate verified 5/5 official samples, 35/35 custom conversations, 459 tests in 0.29s, 8/8 demo scenarios, and frozen evaluation results of 46/46 routes, 42/46 intents, and 7/9 injection detections. No unauthorized or unintended refunds, policy or ownership violations, or private-data leaks were reported.
+  - Codex prepared a separate clean publication snapshot. GitHub publication and the remote fresh-clone check remain pending.
 
 - [ ] **T13. Fresh-clone check**
   - Clone the GitHub repo into a new empty folder, new venv, follow ONLY the README, run `generate.py`, run `pytest`. Fix the README for anything that failed.
