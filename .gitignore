@@ -8,3 +8,6 @@ data/policy.json
 .agents/
 .aws/
 .codex/
+/WALKTHROUGH.md
+/VIDEO_SCRIPT.md
+/CODEX_PROMPT.md

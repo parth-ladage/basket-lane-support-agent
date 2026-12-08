@@ -95,9 +95,10 @@ Start now. Aim to finish by Tuesday 2 PM; hard deadline 4:50 PM. Reserve at leas
 
 ## Phase 6: Demo and video 
 
-- [ ] **T11. `demo.py`**
-  - Terminal script: pick a customer from the data, take a message (typed or from the test file), call `handle()` with an `approve` that prints the request and asks `y/n`, then print the reply and the tool calls made.
-  - Done when: it runs the 4 video scenarios cleanly.
+- [x] **T11. Terminal demo and candidate preparation**
+  - `demo.py` runs eight synthetic scenarios through the frozen agent, with optional reviewer prompts and checked chronological traces.
+  - Verified all eight individual scenarios, the six-scenario recording sequence, both interactive decisions, and all 459 tests.
+  - The walkthrough, narration, and original Codex prompt are local preparation material. Review the public tree and history before publication.
 
 - [ ] **T12. Record the video (max 5 min, screen + voice)**
   - 0:00 to 0:30: what the problem is and the one rule (never move money without approval).

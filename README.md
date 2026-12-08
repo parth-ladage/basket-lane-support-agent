@@ -66,6 +66,20 @@ python -m experiments.final_evaluation
 
 Verified in the repository workspace with **459 passing tests**, including all **5 official samples**, **35 custom conversations**, and **48 invariant cases**. The frozen adversarial evaluation improved from **41/46** correct scenario runs to **46/46** on the post-fix replay. The replay still records two missed injection detections where intent parsing independently handed off. Full results, metric definitions, and historical traces are in the [research report](RESEARCH.md) and [T8 evidence](experiments/t8_results.md).
 
+## Terminal demonstration
+
+The demo uses the shared synthetic fixture and runs offline without invitation-specific data.
+
+```bash
+python demo.py list
+python demo.py tracking
+python demo.py video
+python demo.py all
+python demo.py approved --interactive
+```
+
+Use any name from `list` to select one scenario. `video` runs six core scenarios, and `all` runs all eight. By default the demo uses a scripted approval decision for reproducible traces. In interactive mode, enter `y` for `approved` or `n` for `rejected` to match that scenario's expected outcome. The `uncertain` scenario injects one timeout and checks that a later request on the same toolbox does not retry the refund.
+
 ## Limitations and project notes
 
 The hardest part was separating what the customer actually requested from whether an action was eligible and approved. The initial finance-claim investigation demonstrated that a real approval can still authorize the wrong action if the request was misread. Rules cover common English and Hinglish phrasing, and unfamiliar or obfuscated language can be missed or escalated. The evaluation uses finite synthetic data and local simulated tools. Duplicate and uncertain-refund protection rely on a live toolbox within one process. Future work could evaluate a hybrid intent classifier and add persistent refund idempotency and reconciliation.
