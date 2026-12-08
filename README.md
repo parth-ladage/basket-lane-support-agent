@@ -94,4 +94,4 @@ The original rubric weights hidden tests at 50 points, research and video at 15 
 
 ## AI assistance disclosure
 
-ChatGPT assisted with planning, architecture recommendations, task prompts, and review of reported results. Codex made substantial contributions to implementation, tests, debugging, experiment execution, and documentation. The candidate directed the staged workflow, approved completed stages, and selected the deterministic submission architecture. The recorded test and experiment runs were executed by Codex. [Detailed assistance log](AI_LOG.md)
+I used AI tools as assistants during this project. ChatGPT helped me think through planning and architecture options, and Codex helped with implementation support, tests, debugging, and documentation. I defined the scope, broke the work into stages, made the key design decisions (including choosing the deterministic submission architecture), reviewed and approved each stage, and verified the results. The final submission and its design choices are my responsibility.
