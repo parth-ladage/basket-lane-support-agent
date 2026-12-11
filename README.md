@@ -6,7 +6,20 @@ The agent is deterministic Python. The assignment's tools simulate the store and
 
 ## Quick start
 
-Prerequisites are Python 3.10 or newer and Git. A GitHub account is needed for assignment submission. From the repository root on a POSIX shell, replace the example address with the email that received your invitation.
+Prerequisites are Python 3.10 or newer and Git. A GitHub account is needed for assignment submission. Run the commands from the repository root and replace `candidate@example.com` with the email that received your invitation.
+
+### Windows (PowerShell or Command Prompt)
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -X utf8 data\generate.py --me candidate@example.com
+.\.venv\Scripts\python.exe -X utf8 -m pytest --tb=short
+```
+
+If `py` is unavailable, use `python -m venv .venv` with Python 3.10 or newer installed. Running the virtual environment's Python directly works without PowerShell activation or execution-policy changes.
+
+### Linux and macOS (Bash or Zsh)
 
 ```bash
 python -m venv .venv
@@ -54,7 +67,7 @@ These are illustrations using the shared synthetic conversation fixture.
 
 ## Tests and evaluation
 
-With the virtual environment active, run from the repository root.
+Run from the repository root. On Linux and macOS, activate the virtual environment as shown above. On Windows, replace `python` at the start of each command below with `.\.venv\Scripts\python.exe -X utf8`. UTF-8 mode keeps symbols such as ₹ printable when output is redirected.
 
 ```bash
 python -m pytest tests/test_sample.py -v
@@ -69,6 +82,7 @@ Verified in the repository workspace with **459 passing tests**, including all *
 ## Terminal demonstration
 
 The demo uses the shared synthetic fixture and runs offline without invitation-specific data.
+On Windows, use `.\.venv\Scripts\python.exe -X utf8 demo.py all`, or replace `all` with any selection below.
 
 ```bash
 python demo.py list

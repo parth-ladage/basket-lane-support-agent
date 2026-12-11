@@ -1,0 +1,2 @@
+# The final evaluator checks the SHA-256 of these exact bytes.
+experiments/t8_cases.json text eol=lf
